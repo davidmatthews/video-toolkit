@@ -129,7 +129,9 @@ while IFS= read -r -d '' INPUT_PATH; do
   fi
 
   echo "Processing: $FILENAME ($CHANNELS channels, $AUDIO_BITRATE)"
-  if ffmpeg -hide_banner -loglevel error -stats \
+  # The loop reads filenames from stdin via process substitution; keep ffmpeg
+  # from consuming the remaining filenames as interactive commands.
+  if ffmpeg -nostdin -hide_banner -loglevel error -stats \
     -i "$INPUT_PATH" \
     -map 0 -map -0:a -map 0:a:0? \
     -c:v copy \
